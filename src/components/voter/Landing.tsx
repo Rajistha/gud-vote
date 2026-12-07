@@ -110,7 +110,7 @@ export function CandidateSection({ c, total, flip }: { c: Candidate; total: numb
     <section id={`paslon-${c.number}`} className={`lp-cand ${paslonTheme(c.number)}${flip ? " flip" : ""}`}>
       <div className="lp-cand-side">
         <div className="lp-side-in">
-          <div className="lp-bignum" aria-hidden="true">{c.number}</div>
+          <svg className="lp-bignum" viewBox="0 -76 100 82" aria-hidden="true"><text x="100" y="0" textAnchor="end">{c.number}</text></svg>
           <Photo c={c} className="lp-photo" />
           <span className="lp-count">{c.number}/{total}</span>
         </div>

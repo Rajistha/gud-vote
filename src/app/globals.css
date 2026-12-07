@@ -692,18 +692,21 @@ textarea.input { align-items: flex-start; min-height: 96px; resize: vertical; }
 .lp-cand-side { background: var(--c); position: relative; overflow: hidden; border-bottom: var(--bd); min-height: 300px; }
 .lp-cand-side::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(var(--ink) 1.3px, transparent 1.7px); background-size: 11px 11px; opacity: 0.14; }
 .lp-side-in { position: relative; height: 100%; min-height: 300px; }
-.lp-bignum { position: absolute; z-index: 0; right: -8px; bottom: -40px; font-family: var(--font-d); font-weight: 800; font-size: 260px; line-height: 1; letter-spacing: -0.06em; color: var(--cl); -webkit-text-stroke: 2px var(--ink); }
-.lp-photo { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 100%; }
-/* foto (PNG berlatar transparan): berdiri di atas warna paslon, ditampilkan utuh dan besar */
-.ph.lp-photo { background: transparent; border: 0; border-radius: 0; overflow: visible; }
-.ph.lp-photo img { object-fit: contain; object-position: center bottom; filter: drop-shadow(0 6px 0 rgba(27, 15, 30, 0.22)); }
-.ph.lp-photo.empty { left: 20px; right: auto; width: 58%; bottom: 20px; height: calc(100% - 64px); background: var(--cl); border: var(--bd); border-radius: 12px; box-shadow: var(--hs); overflow: hidden; }
+.lp-bignum { position: absolute; z-index: 2; pointer-events: none; right: 18px; bottom: 16px; height: min(30vw, 130px); width: auto; aspect-ratio: 100 / 82; overflow: visible; }
+.lp-bignum text { font-family: var(--font-d); font-weight: 800; font-size: 100px; letter-spacing: -0.06em; fill: var(--cl); stroke: var(--ink); stroke-width: 2.4; paint-order: stroke fill; stroke-linejoin: round; }
+.lp-photo { position: absolute; z-index: 1; left: 50%; top: 50%; height: min(66%, 440px); aspect-ratio: 3 / 4; transform: translate(-50%, -46%) rotate(-2deg); }
+/* foto 3:4: kartu berbingkai dengan bayangan keras + stiker pita, berdiri di atas warna paslon */
+.ph.lp-photo { background: var(--cl); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 8px 8px 0 var(--ink); overflow: visible; }
+.ph.lp-photo img { border-radius: 15px; object-fit: cover; object-position: center top; }
+.ph.lp-photo::after { content: ""; position: absolute; z-index: 2; top: -14px; left: 50%; width: 76px; height: 24px; transform: translateX(-50%) rotate(3deg); background: rgba(255, 255, 255, 0.82); border: 1.5px solid var(--ink); border-radius: 3px; }
+.ph.lp-photo.empty::before { border-radius: 15px; }
+.ph.lp-photo.empty::after { content: "FOTO"; z-index: 0; top: 50%; left: 50%; width: auto; height: auto; transform: translate(-50%, -50%) rotate(-6deg); background: #fff; border: 1.5px solid var(--ink); border-radius: 4px; }
 .lp-count { position: absolute; top: 20px; left: 24px; font-family: var(--mono); font-size: 12px; background: #fff; border: var(--bd); border-radius: 8px; padding: 2px 10px; }
 /* mobile/tablet: foto di kiri, nomor di kanan, tanpa saling menimpa atau terpotong */
 @media (max-width: 959px) {
   .lp-cand-side, .lp-side-in { min-height: min(112vw, 460px); }
   .lp-count { top: 16px; left: 20px; z-index: 2; }
-  .lp-bignum { right: 16px; top: 4px; bottom: auto; font-size: min(190px, 44vw); }
+  .lp-bignum { right: 20px; bottom: 20px; height: min(22vw, 150px); }
 }
 .lp-cand-body { padding: 40px 24px 64px; max-width: 820px; }
 .lp-cname { font-size: clamp(2.2rem, 5vw, 3.6rem); line-height: 0.98; margin: 14px 0 12px; }
@@ -771,9 +774,8 @@ textarea.input { align-items: flex-start; min-height: 96px; resize: vertical; }
   .lp-cand-side { border-bottom: 0; border-right: var(--bd); }
   .lp-side-in { position: sticky; top: 64px; height: calc(100dvh - 64px); min-height: 480px; }
   /* kolom samping hanya 420px: foto di kiri, nomor di kanan, tidak saling menimpa */
-  .lp-bignum { font-size: min(40vh, 250px); top: 40px; bottom: auto; right: 14px; }
-  .lp-photo { height: 78%; }
-  .ph.lp-photo.empty { left: 32px; width: calc(100% - 64px); height: min(440px, calc(100% - 270px)); bottom: 32px; }
+  .lp-bignum { height: clamp(100px, 22vh, 190px); right: 22px; bottom: 22px; }
+  .lp-photo { height: min(64%, 470px); left: 48%; top: 46%; transform: translate(-50%, -50%) rotate(-2deg); }
   .lp-count { left: 32px; top: 24px; z-index: 2; }
   .lp-cand-body { padding: 72px 64px 96px; }
   .lp-cand-body { margin-inline: auto; }
