@@ -39,7 +39,7 @@ export function CountdownCard({ target, serverNow }: { target: string; serverNow
     [pad(s % 60), "detik"],
   ];
   return (
-    <div className="cd-card" role="timer" aria-label="Hitung mundur pembukaan voting">
+    <div className="cd-card" role="timer" aria-label="Hitung mundur menuju Regenerasi">
       {parts.map(([v, l]) => (
         <div key={l}><b>{v}</b><small>{l}</small></div>
       ))}

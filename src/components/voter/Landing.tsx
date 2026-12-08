@@ -48,9 +48,9 @@ export function Hero({ s, phase }: { s: Settings; phase: Phase }) {
           <Image className="lp-hero-logo" src="/logo-gud.png" alt="Logo Girl Up Diponegoro" width={180} height={216} priority />
           {phase === "upcoming" && s.opens_at && (
             <>
-              <p className="lp-cap">E-Vote dibuka dalam</p>
+              <p className="lp-cap">{fmtDate(s.opens_at)}</p>
               <CountdownCard target={s.opens_at.toISOString()} serverNow={now} />
-              <p className="lp-when">{fmtDate(s.opens_at)}</p>
+              <p className="lp-when">Menuju Regenerasi GUD 2027</p>
             </>
           )}
           {phase === "open" && s.closes_at && (
@@ -58,6 +58,9 @@ export function Hero({ s, phase }: { s: Settings; phase: Phase }) {
               <div className="t"><small>sisa waktu memilih</small><TimeLeft target={s.closes_at.toISOString()} serverNow={now} /></div>
               <Link href="/e-vote" className="btn btn-p btn-sm">Ke E-Vote →</Link>
             </div>
+          )}
+          {phase !== "closed" && !(phase === "upcoming" ? s.opens_at : s.closes_at) && (
+            <p className="lp-cap">Jadwal Regenerasi segera diumumkan</p>
           )}
           {phase === "closed" && <p className="lp-cap" style={{ margin: 0 }}>Terima kasih atas partisipasi Anda.</p>}
         </div>
@@ -120,14 +123,26 @@ export function CandidateSection({ c, total, flip }: { c: Candidate; total: numb
         <h2 className="d lp-cname">{c.president_name}<br /><span className="mk">&amp; {c.vice_name}</span></h2>
         <p className="lp-pair">Calon Presiden · Calon Wakil Presiden{(c.president_info || c.vice_info) ? ` — ${[c.president_info, c.vice_info].filter(Boolean).join(" / ")}` : ""}</p>
 
-        <h3 className="lp-h3">visi</h3>
-        {vision.length ? <p className="vision">{vision.join(" ")}</p> : <p className="muted">Visi belum diisi.</p>}
+        {vision.length > 0 && (
+          <>
+            <h3 className="lp-h3">visi</h3>
+            <p className="vision">{vision.join(" ").replace(/^["“”\s]+|["“”\s]+$/g, "")}</p>
+          </>
+        )}
 
-        <h3 className="lp-h3">misi</h3>
-        {mission.length ? <List items={mission} /> : <p className="muted">Misi belum diisi.</p>}
+        {mission.length > 0 && (
+          <>
+            <h3 className="lp-h3">misi</h3>
+            <List items={mission} />
+          </>
+        )}
 
-        <h3 className="lp-h3">program unggulan</h3>
-        {programs.length ? <List items={programs} /> : <p className="muted">Program belum diisi.</p>}
+        {programs.length > 0 && (
+          <>
+            <h3 className="lp-h3">program unggulan</h3>
+            <List items={programs} />
+          </>
+        )}
 
         {(yt || c.video_url) && (
           <>
@@ -148,11 +163,13 @@ export function CandidateSection({ c, total, flip }: { c: Candidate; total: numb
 
 export function CompareTable({ candidates }: { candidates: Candidate[] }) {
   if (candidates.length < 2) return null;
-  const rows: { title: string; cell: (c: Candidate) => React.ReactNode }[] = [
-    { title: "Latar belakang", cell: (c) => [c.president_info, c.vice_info].filter(Boolean).join(" · ") || "–" },
-    { title: "Visi", cell: (c) => toLines(c.vision).join(" ") || "–" },
-    { title: "Program unggulan", cell: (c) => { const p = toLines(c.programs); return p.length ? <ul>{p.map((x, i) => <li key={i}>{x}</li>)}</ul> : "–"; } },
+  const allRows: { title: string; empty: (c: Candidate) => boolean; cell: (c: Candidate) => React.ReactNode }[] = [
+    { title: "Latar belakang", empty: (c) => ![c.president_info, c.vice_info].some(Boolean), cell: (c) => [c.president_info, c.vice_info].filter(Boolean).join(" · ") || "–" },
+    { title: "Visi", empty: (c) => !toLines(c.vision).length, cell: (c) => { const v = toLines(c.vision).join(" ").replace(/^["“”\s]+|["“”\s]+$/g, ""); return v ? `“${v}”` : "–"; } },
+    { title: "Program unggulan", empty: (c) => !toLines(c.programs).length, cell: (c) => { const p = toLines(c.programs); return p.length ? <ul>{p.map((x, i) => <li key={i}>{x}</li>)}</ul> : "–"; } },
   ];
+  // Baris yang kosong di semua paslon tidak ditampilkan.
+  const rows = allRows.filter((r) => !candidates.every(r.empty));
   return (
     <section id="komparasi" className="lp-section lp-alt">
       <div className="lp-wrap">
