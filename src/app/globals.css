@@ -1407,3 +1407,8 @@ html:has(.lv), body:has(.lv) { height: 100%; overflow: hidden; }
 .lp-cand .mis li { align-items: flex-start; gap: 16px; padding: 14px 18px 14px 14px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--cl) 38%, #fff); font-size: 15.5px; line-height: 1.6; }
 .lp-cand .mis b { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; font-size: 17px; line-height: 1; background: var(--c); color: var(--on); -webkit-text-stroke: 0; }
 
+
+/* visi & misi rata kiri-kanan */
+.lp-cand .vision, .lp-cand .mis li { text-align: justify; text-justify: inter-word; hyphens: auto; }
+
+
