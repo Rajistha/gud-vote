@@ -39,44 +39,57 @@ export async function saveCandidate(_prev: Result, fd: FormData): Promise<Result
   if (video && !/^https?:\/\//i.test(video)) return { error: "Video: tautan harus diawali http:// atau https://" };
 
   // Foto: pakai yang sudah ada, kecuali diganti (unggahan baru) atau dihapus.
-  const existing = id ? await queryOne<{ photo_url: string | null }>("SELECT photo_url FROM candidates WHERE id = $1", [id]) : null;
+  const existing = id ? await queryOne<{ photo_url: string | null; photo_cutout_url: string | null }>("SELECT photo_url, photo_cutout_url FROM candidates WHERE id = $1", [id]) : null;
   let photo = existing?.photo_url ?? null;
-  let uploaded: string | null = null;
+  let cutout = existing?.photo_cutout_url ?? null;
+  const uploaded: string[] = [];
   const file = fd.get("photo");
   if (file instanceof File && file.size > 0) {
     const up = await uploadCandidatePhoto(file);
     if ("error" in up) return { error: up.error };
-    photo = uploaded = up.url;
+    photo = up.url;
+    uploaded.push(up.url);
   } else if (text(fd, "remove_photo") === "1") {
     photo = null;
+  }
+  const file2 = fd.get("photo_cutout");
+  if (file2 instanceof File && file2.size > 0) {
+    const up = await uploadCandidatePhoto(file2);
+    if ("error" in up) { for (const u of uploaded) await removeCandidatePhoto(u); return { error: up.error }; }
+    cutout = up.url;
+    uploaded.push(up.url);
+  } else if (text(fd, "remove_photo_cutout") === "1") {
+    cutout = null;
   }
 
   const values = [
     number, president, vice, opt(fd, "president_info"), opt(fd, "vice_info"),
-    photo, opt(fd, "vision"), opt(fd, "mission"), opt(fd, "programs"), video,
+    photo, opt(fd, "vision"), opt(fd, "mission"), opt(fd, "programs"), video, cutout,
   ];
   try {
     if (id) {
       await query(
         `UPDATE candidates SET number=$1, president_name=$2, vice_name=$3, president_info=$4, vice_info=$5,
-                photo_url=$6, vision=$7, mission=$8, programs=$9, video_url=$10 WHERE id=$11`,
+                photo_url=$6, vision=$7, mission=$8, programs=$9, video_url=$10, photo_cutout_url=$11 WHERE id=$12`,
         [...values, id],
       );
       await audit(admin.id, "UPDATE_CANDIDATE", { number });
     } else {
       await query(
-        `INSERT INTO candidates (number, president_name, vice_name, president_info, vice_info, photo_url, vision, mission, programs, video_url)
-         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
+        `INSERT INTO candidates (number, president_name, vice_name, president_info, vice_info, photo_url, vision, mission, programs, video_url, photo_cutout_url)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
         values,
       );
       await audit(admin.id, "CREATE_CANDIDATE", { number });
     }
   } catch (e) {
-    await removeCandidatePhoto(uploaded); // simpan gagal: jangan tinggalkan foto yatim
+    for (const u of uploaded) await removeCandidatePhoto(u); // simpan gagal: jangan tinggalkan foto yatim
     if (e instanceof Error && e.message.includes("candidates_number_key")) return { error: `Nomor urut ${number} sudah dipakai paslon lain.` };
     throw e;
   }
-  const oldGone = existing?.photo_url && existing.photo_url !== photo ? await removeCandidatePhoto(existing.photo_url) : true;
+  let oldGone = true;
+  if (existing?.photo_url && existing.photo_url !== photo) oldGone = (await removeCandidatePhoto(existing.photo_url)) && oldGone;
+  if (existing?.photo_cutout_url && existing.photo_cutout_url !== cutout) oldGone = (await removeCandidatePhoto(existing.photo_cutout_url)) && oldGone;
   revalidatePath("/admin/paslon");
   redirect(oldGone ? "/admin/paslon?msg=saved" : "/admin/paslon?msg=saved_photo");
 }
@@ -88,11 +101,11 @@ export async function deleteCandidate(id: string): Promise<void> {
   if (phaseOf(s) === "open") redirect("/admin/paslon?msg=locked");
   const used = await queryOne<{ n: string }>("SELECT COUNT(*) AS n FROM votes WHERE candidate_id = $1", [id]);
   if (Number(used?.n ?? 0) > 0) redirect("/admin/paslon?msg=hasvotes");
-  const c = await queryOne<{ number: number; photo_url: string | null }>("DELETE FROM candidates WHERE id = $1 RETURNING number, photo_url", [id]);
+  const c = await queryOne<{ number: number; photo_url: string | null; photo_cutout_url: string | null }>("DELETE FROM candidates WHERE id = $1 RETURNING number, photo_url, photo_cutout_url", [id]);
   let photoGone = true;
-  const hadPhoto = !!c?.photo_url;
+  const hadPhoto = !!(c?.photo_url || c?.photo_cutout_url);
   if (c) {
-    photoGone = await removeCandidatePhoto(c.photo_url);
+    photoGone = (await removeCandidatePhoto(c.photo_url)) && (await removeCandidatePhoto(c.photo_cutout_url));
     await audit(admin.id, "DELETE_CANDIDATE", { number: c.number, photo_removed: photoGone });
   }
   revalidatePath("/admin/paslon");

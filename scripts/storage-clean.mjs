@@ -20,8 +20,10 @@ const pool = new pg.Pool({
 });
 
 try {
-  const { rows } = await pool.query("SELECT photo_url FROM candidates WHERE photo_url IS NOT NULL");
-  const used = new Set(rows.map((r) => decodeURIComponent(String(r.photo_url).split(`/${BUCKET}/`)[1]?.split("?")[0] ?? "")));
+  const { rows } = await pool.query(
+    "SELECT photo_url AS u FROM candidates WHERE photo_url IS NOT NULL UNION ALL SELECT photo_cutout_url FROM candidates WHERE photo_cutout_url IS NOT NULL",
+  );
+  const used = new Set(rows.map((r) => decodeURIComponent(String(r.u).split(`/${BUCKET}/`)[1]?.split("?")[0] ?? "")));
 
   const files = [];
   for (let offset = 0; ; offset += 100) {

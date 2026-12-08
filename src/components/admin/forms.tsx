@@ -21,7 +21,7 @@ const FIELDSET = { border: 0, padding: 0, margin: 0, minWidth: 0 } as const;
 
 type CandidateValues = {
   id?: string; number?: number; president_name?: string; vice_name?: string;
-  president_info?: string | null; vice_info?: string | null; photo_url?: string | null; vision?: string | null;
+  president_info?: string | null; vice_info?: string | null; photo_url?: string | null; photo_cutout_url?: string | null; vision?: string | null;
   mission?: string | null; programs?: string | null; video_url?: string | null;
 };
 
@@ -34,7 +34,8 @@ export function CandidateForm({ c, nextNumber, locked }: { c?: CandidateValues; 
       {locked && <div className="err-msg" style={{ margin: "0 0 14px" }}>Voting sedang berlangsung. Data paslon terkunci.</div>}
       <fieldset disabled={locked} style={FIELDSET}>
         <div className="formgrid">
-          <div className="field full"><ImageUploader current={c?.photo_url} disabled={locked} /></div>
+          <div className="field full"><ImageUploader current={c?.photo_url} disabled={locked} title="Foto paslon (dengan latar)" hint="Dipakai di bagian profil lengkap. Rasio 3:4. JPG, PNG, atau WebP." /></div>
+          <div className="field full"><ImageUploader name="photo_cutout" removeName="remove_photo_cutout" current={c?.photo_cutout_url} disabled={locked} title="Foto tanpa latar (opsional)" hint="PNG/WebP transparan. Dipakai di kartu Kenali Pasangan Calon. Kosongkan untuk memakai foto paslon." /></div>
           <div className="field"><label htmlFor="number">Nomor urut</label><input id="number" name="number" type="number" min={1} max={99} className="input" defaultValue={c?.number ?? nextNumber} /></div>
           <div className="field"><label htmlFor="president_name">Calon presiden</label><input id="president_name" name="president_name" className="input" defaultValue={c?.president_name ?? ""} /></div>
           <div className="field"><label htmlFor="vice_name">Calon wakil presiden</label><input id="vice_name" name="vice_name" className="input" defaultValue={c?.vice_name ?? ""} /></div>
@@ -43,7 +44,7 @@ export function CandidateForm({ c, nextNumber, locked }: { c?: CandidateValues; 
           <div className="field full"><label htmlFor="video_url">Tautan video <InfoTip text="Video ditampilkan di halaman profil Pasangan Calon." /></label><input id="video_url" name="video_url" type="url" className="input" defaultValue={c?.video_url ?? ""} placeholder="https://…" /></div>
           <div className="field full"><label htmlFor="vision">Visi</label><textarea id="vision" name="vision" className="input" defaultValue={c?.vision ?? ""} /></div>
           <div className="field"><label htmlFor="mission">Misi <InfoTip text="Satu baris = satu poin bernomor di landing page." /></label><textarea id="mission" name="mission" className="input" style={{ minHeight: 140 }} defaultValue={c?.mission ?? ""} /></div>
-          <div className="field"><label htmlFor="programs">Program unggulan <InfoTip text="Satu baris = satu poin bernomor di landing page." /></label><textarea id="programs" name="programs" className="input" style={{ minHeight: 140 }} defaultValue={c?.programs ?? ""} /></div>
+          <div className="field"><label htmlFor="programs">Program kerja inisiasi <InfoTip text="Satu baris = satu poin bernomor di landing page." /></label><textarea id="programs" name="programs" className="input" style={{ minHeight: 140 }} defaultValue={c?.programs ?? ""} /></div>
         </div>
         <ErrorLine r={state} />
         <div style={{ display: "flex", gap: 10, marginTop: 18, justifyContent: "flex-end" }}>

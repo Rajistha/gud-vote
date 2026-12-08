@@ -1412,3 +1412,58 @@ html:has(.lv), body:has(.lv) { height: 100%; overflow: hidden; }
 .lp-cand .vision, .lp-cand .mis li { text-align: justify; text-justify: inter-word; hyphens: auto; }
 
 
+
+/* ringkasan paslon: foto tanpa latar menimpa kartu */
+.lp-grid { padding-top: 64px; row-gap: 80px; }
+.lp-ocard { position: relative; overflow: visible; }
+.lp-onum { border-radius: 14px 14px 0 0; }
+.lp-opho { position: absolute; z-index: 2; right: 8px; top: 0; height: 132px; width: 62%; pointer-events: none; }
+.lp-opho img { position: absolute; right: 0; bottom: 0; height: 160%; max-width: 100%; width: auto; object-fit: contain; object-position: bottom right; filter: drop-shadow(0 4px 0 rgba(27, 15, 30, 0.18)); }
+
+
+
+/* foto di bawah kotak putih: bagian bawah foto tertutup badan kartu */
+.lp-onum { border-bottom: 0; }
+.lp-opho { z-index: 1; }
+.lp-opho img { bottom: -8px; filter: none; }
+.lp-ocard .lp-obody { position: relative; z-index: 2; background: #fff; border-top: var(--bd); border-radius: 0 0 14px 14px; }
+
+
+
+
+/* tepi foto: kanan rata dengan tepi kartu, kiri memudar halus */
+.lp-opho { right: 0; width: 60%; }
+.lp-opho img { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 16%); mask-image: linear-gradient(to right, transparent 0, #000 16%); }
+
+/* hero countdown: mobile */
+@media (max-width: 640px) {
+  .lp-hero-r { padding: 32px 16px 28px; border-radius: 40px 14px 40px 14px; box-shadow: 4px 4px 0 var(--ink), 8px 8px 0 var(--teal-l), 8px 8px 0 2px var(--ink); }
+  .lp-hero-r .cd-card, .lp-hero-r .lp-cap { width: 100%; }
+  .lp-hero-r .lp-hero-logo { width: 110px; }
+  .lp-hero-r .lp-cap { font-size: 10.5px; letter-spacing: 0.1em; padding-top: 18px; }
+  .lp-hero-r .cd-card { gap: 6px; }
+  .lp-hero-r .cd-card div { padding: 14px 2px 10px; border-radius: 12px; }
+  .lp-hero-r .cd-card b { font-size: clamp(1.5rem, 7.4vw, 1.9rem); }
+  .lp-hero-r .cd-card small { font-size: 9px; letter-spacing: 0.06em; }
+  .lp-hero-r .lp-when { font-size: 13px; margin-top: 10px; }
+}
+
+
+/* foto paslon: lebih besar, tepi kiri lebih tegas dan rapi */
+.lp-grid { padding-top: 104px; row-gap: 112px; }
+.lp-opho { width: 64%; }
+.lp-opho img { height: 178%; -webkit-mask-image: linear-gradient(to right, transparent 0, #000 6%); mask-image: linear-gradient(to right, transparent 0, #000 6%); }
+@media (max-width: 640px) { .lp-grid { padding-top: 96px; row-gap: 104px; } }
+
+/* foto paslon: ukuran lebih besar; paslon 2 disamakan skalanya */
+.lp-grid { padding-top: 148px; row-gap: 150px; }
+.lp-opho { width: 70%; }
+.lp-opho img { height: 208%; }
+.lp-grid > .lp-ocard:nth-child(2) .lp-opho img { height: 186%; }
+@media (max-width: 640px) { .lp-grid { padding-top: 140px; row-gap: 142px; } }
+
+
+
+
+
+

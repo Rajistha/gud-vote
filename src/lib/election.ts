@@ -30,6 +30,7 @@ export type Candidate = {
   president_info: string | null;
   vice_info: string | null;
   photo_url: string | null;
+  photo_cutout_url: string | null;
   vision: string | null;
   mission: string | null;
   programs: string | null;

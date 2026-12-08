@@ -85,6 +85,12 @@ export function Overview({ candidates }: { candidates: Candidate[] }) {
             {candidates.map((c) => (
               <a key={c.id} href={`#paslon-${c.number}`} className={`lp-ocard ${paslonTheme(c.number)}`}>
                 <div className="lp-onum">{c.number}</div>
+                {(c.photo_cutout_url ?? c.photo_url) && (
+                  <div className="lp-opho" aria-hidden="true">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={(c.photo_cutout_url ?? c.photo_url)!} alt="" loading="lazy" />
+                  </div>
+                )}
                 <div className="lp-obody">
                   <b>{c.president_name} &amp; {c.vice_name}</b>
                   {(c.president_info || c.vice_info) && <span>{[c.president_info, c.vice_info].filter(Boolean).join(" · ")}</span>}
@@ -139,7 +145,7 @@ export function CandidateSection({ c, total, flip }: { c: Candidate; total: numb
 
         {programs.length > 0 && (
           <>
-            <h3 className="lp-h3">program unggulan</h3>
+            <h3 className="lp-h3">program kerja inisiasi</h3>
             <List items={programs} />
           </>
         )}
@@ -166,7 +172,7 @@ export function CompareTable({ candidates }: { candidates: Candidate[] }) {
   const allRows: { title: string; empty: (c: Candidate) => boolean; cell: (c: Candidate) => React.ReactNode }[] = [
     { title: "Latar belakang", empty: (c) => ![c.president_info, c.vice_info].some(Boolean), cell: (c) => [c.president_info, c.vice_info].filter(Boolean).join(" · ") || "–" },
     { title: "Visi", empty: (c) => !toLines(c.vision).length, cell: (c) => { const v = toLines(c.vision).join(" ").replace(/^["“”\s]+|["“”\s]+$/g, ""); return v ? `“${v}”` : "–"; } },
-    { title: "Program unggulan", empty: (c) => !toLines(c.programs).length, cell: (c) => { const p = toLines(c.programs); return p.length ? <ul>{p.map((x, i) => <li key={i}>{x}</li>)}</ul> : "–"; } },
+    { title: "Program kerja inisiasi", empty: (c) => !toLines(c.programs).length, cell: (c) => { const p = toLines(c.programs); return p.length ? <ul>{p.map((x, i) => <li key={i}>{x}</li>)}</ul> : "–"; } },
   ];
   // Baris yang kosong di semua paslon tidak ditampilkan.
   const rows = allRows.filter((r) => !candidates.every(r.empty));

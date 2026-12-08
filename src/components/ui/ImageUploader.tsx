@@ -25,7 +25,7 @@ async function shrink(file: File): Promise<File> {
  * Unggah foto paslon. Berkas terolah dikirim lewat input file tersembunyi bernama `name`;
  * `remove_photo=1` dikirim bila foto yang ada ingin dihapus.
  */
-export function ImageUploader({ name = "photo", current, disabled }: { name?: string; current?: string | null; disabled?: boolean }) {
+export function ImageUploader({ name = "photo", removeName = "remove_photo", title = "Foto paslon", hint = "Rasio 3:4. Format JPG, PNG, atau WebP.", current, disabled }: { name?: string; removeName?: string; title?: string; hint?: string; current?: string | null; disabled?: boolean }) {
   const toast = useToast();
   const pick = useRef<HTMLInputElement>(null);
   const out = useRef<HTMLInputElement>(null);
@@ -73,7 +73,7 @@ export function ImageUploader({ name = "photo", current, disabled }: { name?: st
   return (
     <div className="upl">
       <input ref={out} type="file" name={name} hidden />
-      {removed && <input type="hidden" name="remove_photo" value="1" />}
+      {removed && <input type="hidden" name={removeName} value="1" />}
       <input ref={pick} type="file" accept="image/jpeg,image/png,image/webp" hidden disabled={disabled} onChange={(e) => handle(e.target.files?.[0])} />
 
       <div
@@ -91,8 +91,8 @@ export function ImageUploader({ name = "photo", current, disabled }: { name?: st
           )}
         </div>
         <div className="upl-side">
-          <b>Foto paslon</b>
-          <small>Rasio 3:4. Format JPG, PNG, atau WebP.</small>
+          <b>{title}</b>
+          <small>{hint}</small>
           <div className="upl-btns">
             <button type="button" className="btn btn-s btn-sm" disabled={disabled || busy} onClick={() => pick.current?.click()}>
               {busy ? "Memproses…" : preview ? "Ganti foto" : "Pilih foto"}
